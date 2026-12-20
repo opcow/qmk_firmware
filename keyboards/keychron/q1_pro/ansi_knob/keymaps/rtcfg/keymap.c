@@ -409,7 +409,83 @@ void caps_word_set_user(bool active) {
 static uint16_t oneshot_timer    = 0;
 static bool     oneshot_pending  = false;
 
+#ifdef OS_DETECTION_ENABLE
+// ----- Host OS detection -----
+// Picks MAC_BASE or WIN_BASE from the USB enumeration fingerprint (Linux maps to
+// WIN_BASE). The physical Mac/Win switch still sets the layer at boot and whenever
+// it is flipped, so it acts as a manual override and as the fallback when the
+// host can't be identified (OS_UNSURE).
+//
+// The result is latched once it has been stable for OS_DETECT_SETTLE_MS: hosts
+// (and apps reading the product string) keep issuing string-descriptor requests
+// long after enumeration, which can drift the guess in this older QMK's detector.
+//
+// This QMK's detector never clears its counters, so a switchable USB hub moving
+// the board to another host would mix both hosts' fingerprints. Instead, a USB
+// reset after the board has been configured for a while means "new host": we
+// reboot the MCU so it enumerates fresh (same approach as upstream's
+// OS_DETECTION_KEYBOARD_RESET). Side effect: the board also reboots if a host
+// resets it on wake from sleep, which is harmless.
+#    include "os_detection.h"
+#    include "usb_device_state.h"
+
+#    ifndef OS_DETECT_SETTLE_MS
+#        define OS_DETECT_SETTLE_MS 250
+#    endif
+#    ifndef OS_DETECT_RESET_MIN_UP_MS
+#        define OS_DETECT_RESET_MIN_UP_MS 1000
+#    endif
+
+static bool          os_detect_latched     = false;
+static os_variant_t  os_detect_last        = OS_UNSURE;
+static uint32_t      os_detect_since       = 0;
+static uint32_t      usb_configured_at     = 0;  // 0 = not configured since last reset
+static bool          host_change_reboot    = false;
+
+// Runs from the main loop (ChibiOS queues USB events), not from the ISR.
+void notify_usb_device_state_change_user(enum usb_device_state state) {
+    if (state == USB_DEVICE_STATE_CONFIGURED) {
+        if (usb_configured_at == 0) usb_configured_at = timer_read32() | 1;
+    } else if (state == USB_DEVICE_STATE_INIT) {
+        // Bus reset. Ignore resets during the initial enumeration.
+        if (usb_configured_at != 0
+            && timer_elapsed32(usb_configured_at) >= OS_DETECT_RESET_MIN_UP_MS) {
+            host_change_reboot = true;
+        }
+        usb_configured_at = 0;
+    }
+    // USB_DEVICE_STATE_SUSPEND keeps usb_configured_at: a hub switch usually
+    // looks like suspend (bus goes idle) followed by a reset from the new host.
+}
+
+static void os_detect_task(void) {
+    if (host_change_reboot) {
+        soft_reset_keyboard();
+    }
+    if (os_detect_latched || usb_device_state != USB_DEVICE_STATE_CONFIGURED) {
+        return;
+    }
+    os_variant_t os = detected_host_os();
+    if (os != os_detect_last) {
+        os_detect_last  = os;
+        os_detect_since = timer_read32();
+        return;
+    }
+    if (os == OS_UNSURE || timer_elapsed32(os_detect_since) < OS_DETECT_SETTLE_MS) {
+        return;  // unsure: leave the switch's layer in place
+    }
+    os_detect_latched = true;
+    bool mac = (os == OS_MACOS || os == OS_IOS);
+    default_layer_set(1UL << (mac ? MAC_BASE : WIN_BASE));
+}
+#endif // OS_DETECTION_ENABLE
+
 void housekeeping_task_user(void) {
+#ifdef OS_DETECTION_ENABLE
+    os_detect_task();
+#endif
+
+
     if (is_caps_word_on() && user_config.caps_word_timeout > 0
         && timer_elapsed(caps_word_timer) > user_config.caps_word_timeout) {
         caps_word_off();
