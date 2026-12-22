@@ -879,6 +879,19 @@ void eeconfig_init_user_datablock(void) {
     eeconfig_update_user_datablock(&user_config);
 }
 
+// LED driver hardware shutdown. QMK's I2C snled27351 driver writes
+// LED_DRIVER_SHUTDOWN_PIN in shutdown()/exit_shutdown() but never configures it
+// as an output (only the SPI variant does), so on this board "lighting off"
+// left the chips running with all LEDs black. Configure it here, driven high
+// (chips enabled), before rgb_matrix_init(); the core then really powers the
+// chips down whenever the effect is NONE (lighting off, USB suspend).
+#if defined(RGB_MATRIX_ENABLE) && defined(RGB_MATRIX_DRIVER_SHUTDOWN_ENABLE) && defined(LED_DRIVER_SHUTDOWN_PIN)
+void keyboard_pre_init_user(void) {
+    setPinOutput(LED_DRIVER_SHUTDOWN_PIN);
+    writePinHigh(LED_DRIVER_SHUTDOWN_PIN);
+}
+#endif
+
 void keyboard_post_init_user(void) {
     // Load runtime config; read returns zeros if the block is invalid, so a
     // tapping_term of 0 means "uninitialized" -> apply defaults.
@@ -891,11 +904,9 @@ void keyboard_post_init_user(void) {
     rebuild_combos();        // build live combo table from EEPROM
     rebuild_kos();           // build live key-override table from EEPROM
 
-    // rgblight_enable_noeeprom();
-    rgblight_enable_noeeprom(); // enables Rgb, without saving settings
-    rgblight_sethsv_noeeprom(180, 255, 255); // sets the color to teal/cyan without saving
-    // rgblight_mode_noeeprom(RGBLIGHT_MODE_BREATHING + 3); // sets mode to Fast breathing without saving
-    rgb_matrix_sethsv_noeeprom(170, 180, 128);
+    // Lighting (on/off, mode, color, brightness, speed) is NOT forced here: the
+    // saved EEPROM state is used, so it survives reboots (every Mac/PC switch
+    // reboots the board).
 }
 
 // Is this indicator's state currently active, ignoring its enabled flag?
