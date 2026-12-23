@@ -18,6 +18,9 @@ TAP_DANCE_ENABLE = yes
 CAPS_WORD_ENABLE = yes
 COMBO_ENABLE = yes
 KEY_OVERRIDE_ENABLE = yes
-TAPPING_TERM_PER_KEY = yes
+# TAPPING_TERM_PER_KEY is a C macro, not a make feature flag: setting it as
+# `TAPPING_TERM_PER_KEY = yes` here does nothing, and QMK then ignores
+# get_tapping_term() and uses the compile-time TAPPING_TERM (200 ms).
+OPT_DEFS += -DTAPPING_TERM_PER_KEY
 AUTO_SHIFT_ENABLE = yes
 KEY_LOCK_ENABLE = yes
