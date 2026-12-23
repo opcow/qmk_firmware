@@ -53,7 +53,7 @@ Tested on real hardware and working.
 Built from each board's stock layout over the shared rtcfg core and verified to
 compile + link, but **not yet tested on physical hardware**. They should work,
 but flash at your own risk and please report back so a board can graduate to
-Confirmed. 97 images across 33 models.
+Confirmed. 99 images across 33 models.
 
 ### Max series
 
@@ -109,6 +109,7 @@ Confirmed. 97 images across 33 models.
 | K13 Pro | ANSI | RGB | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k13_pro_ansi_rgb_rtcfg.bin) |
 | K13 Pro | ANSI | White | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k13_pro_ansi_white_rtcfg.bin) |
 | K15 Pro | ANSI | RGB | Yes | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k15_pro_ansi_encoder_rgb_rtcfg.bin) |
+| K15 Pro | ANSI | White | Yes | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k15_pro_ansi_encoder_white_rtcfg.bin) |
 | K2 Pro | ANSI | RGB | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k2_pro_ansi_rgb_rtcfg.bin) |
 | K2 Pro | ANSI | White | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k2_pro_ansi_white_rtcfg.bin) |
 | K2 Pro | ISO | RGB | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k2_pro_iso_rgb_rtcfg.bin) |
@@ -134,6 +135,7 @@ Confirmed. 97 images across 33 models.
 | K7 Pro | ANSI | RGB | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k7_pro_ansi_rgb_rtcfg.bin) |
 | K7 Pro | ANSI | White | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k7_pro_ansi_white_rtcfg.bin) |
 | K7 Pro | ISO | RGB | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k7_pro_iso_rgb_rtcfg.bin) |
+| K7 Pro | ISO | White | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k7_pro_iso_white_rtcfg.bin) |
 | K8 Pro | ANSI | RGB | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k8_pro_ansi_rgb_rtcfg.bin) |
 | K8 Pro | ANSI | White | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k8_pro_ansi_white_rtcfg.bin) |
 | K8 Pro | ISO | RGB | — | [`.bin`](https://github.com/opcow/qmk_firmware/releases/latest/download/keychron_k8_pro_iso_rgb_rtcfg.bin) |
@@ -168,5 +170,3 @@ Confirmed. 97 images across 33 models.
 
 - **K6 Pro, K12 Pro, K14 Pro, Q4 Pro** — their 2&nbsp;KB EEPROM can't hold the
   rtcfg config block alongside the dynamic keymap.
-- **K7 Pro ISO white, K15 Pro ANSI-encoder white** — broken upstream in this
-  firmware branch (stock keymaps don't build either).
